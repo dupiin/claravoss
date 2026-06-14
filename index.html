@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>El Archivo de los 47.000</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Special+Elite&family=Libre+Franklin:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{
+  colors:{carbon:'#0c0a08',carbon2:'#15110c',carbon3:'#1e1812',hueso:'#dccfb4',hueso2:'#cbbb98',huesoD:'#b7a684',tinta:'#1a1612',sangre:'#9a2f25',sangreD:'#5f1a14',ambar:'#cf9a44',ambarD:'#9c722c',magenta:'#9a3f63',verdin:'#5d6b4a'},
+  fontFamily:{cond:['Oswald','sans-serif'],type:['"Special Elite"','monospace'],body:['"Libre Franklin"','system-ui','sans-serif']}
+}}};
+</script>
+<style>
+  html,body{margin:0;background:#0c0a08;color:#dccfb4;font-family:'Libre Franklin',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;}
+  *{-webkit-tap-highlight-color:transparent;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:#15110c;}
+  ::-webkit-scrollbar-thumb{background:#3a2f22;border-radius:6px;border:2px solid #15110c;}
+  ::-webkit-scrollbar-thumb:hover{background:#56452f;}
+  .bg-grano{background-image:radial-gradient(rgba(207,154,68,.045) 1px,transparent 1px);background-size:3px 3px;}
+  .vineta{box-shadow:inset 0 0 220px 30px rgba(0,0,0,.85);}
+  /* papel envejecido */
+  .paper{background:
+      linear-gradient(135deg,rgba(0,0,0,.06),rgba(0,0,0,0) 40%),
+      linear-gradient(#e3d8bf,#cdbd99);
+    color:#241d14;position:relative;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.35);}
+  .paper:before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.5;
+    background:radial-gradient(120% 90% at 12% -10%,rgba(120,90,40,.28),transparent 45%),radial-gradient(120% 90% at 110% 120%,rgba(90,60,20,.32),transparent 50%);}
+  .paper-edge{border:1px solid rgba(70,52,28,.35);border-radius:2px;}
+  /* sellos */
+  .stamp{font-family:'Oswald',sans-serif;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    border:2.5px solid currentColor;border-radius:4px;padding:.12em .5em;display:inline-block;opacity:.82;
+    mix-blend-mode:multiply;filter:contrast(1.1);}
+  .stamp-rot{transform:rotate(-9deg);}
+  .stamp-desc{color:#9a2f25;}
+  .stamp-susp{color:#9c722c;}
+  .stamp-pend{color:#5d6b4a;}
+  /* cinta adhesiva */
+  .tape{position:absolute;height:26px;width:96px;background:rgba(207,178,120,.42);
+    box-shadow:0 1px 2px rgba(0,0,0,.25);border-left:1px dashed rgba(120,95,50,.4);border-right:1px dashed rgba(120,95,50,.4);}
+  /* clip */
+  .clip{position:absolute;top:-9px;width:16px;height:40px;border:3px solid #8d8676;border-radius:8px;
+    border-bottom-color:transparent;transform:rotate(8deg);opacity:.8;}
+  /* tachado */
+  .struck{position:relative;color:#7c6f59 !important;}
+  .struck .nm{text-decoration:line-through;text-decoration-color:#9a2f25;text-decoration-thickness:2px;}
+  .strike-anim{animation:strike .28s ease-out;}
+  @keyframes strike{0%{transform:scale(1)}40%{transform:scale(.97)}100%{transform:scale(1)}}
+  .title-shadow{text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 26px rgba(207,154,68,.18);}
+  .ringpulse{animation:ring 2.4s ease-in-out infinite;}
+  @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(154,47,37,.0)}50%{box-shadow:0 0 0 3px rgba(154,47,37,.35)}}
+  .fade-in{animation:fin .4s ease both;}
+  @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .toast{animation:toast 3.2s ease forwards;}
+  @keyframes toast{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+  textarea{font-family:'Libre Franklin',sans-serif;}
+  .no-sel{-webkit-user-select:none;user-select:none;}
+  details>summary{list-style:none;cursor:pointer;}
+  details>summary::-webkit-details-marker{display:none;}
+</style>
+</head>
+<body class="bg-carbon bg-grano">
+<div id="root"></div>
+
+<script>
+// ============================================================
+//  MOTOR v3 — metadatos ocultos + curva controlada
+// ============================================================
+const SEED="ARCHIVO_47000_CLARA_VOSS";const TOTAL=47000;
+function hashStr(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=(h<<13)|(h>>>19);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+// hash determinista (id, salt) -> uint
+function h2(id,salt){let h=hashStr(salt);h^=id+0x9e3779b9+(h<<6)+(h>>2);h=Math.imul(h^(h>>>15),2246822507);h^=Math.imul(h^(h>>>13),3266489909);return (h^(h>>>16))>>>0;}
+
+const NOMBRES=["Adrián","Alba","Aitor","Bruno","Beatriz","Cosme","Carla","Darío","Delia","Elías","Elsa","Fabio","Fátima","Gael","Gilda","Hugo","Hilda","Iker","Irene","Joel","Julia","Kevin","Karen","Leo","Lara","Mateo","Marta","Nando","Nadia","Oriol","Olga","Pablo","Petra","Quirino","Queralt","Raúl","Rita","Saúl","Sara","Tadeo","Tania","Ulises","Úrsula","Vito","Vega","Wenceslao","Wendy","Ximo","Ximena","Yago","Yaiza","Zacarías","Zoe","Arturo","Amaya","Borja","Berta","César","Cira","Dimas","Diana","Efrén","Eloísa","Fermín","Flora","Gonzalo","Greta","Hernán","Haizea","Ismael","Inés","Jacobo","Jimena","Lázaro","Luz","Marcial","Maite","Nicanor","Noa","Octavio","Ofelia","Perfecto","Paula","Ramiro","Rosa","Severo","Selene","Teo","Thais","Urbano","Uxía","Valentín","Vera"];
+const APELLIDOS=["Acosta","Arnal","Bravo","Belmonte","Cano","Cuesta","Duarte","Egea","Fuentes","Gallego","Heredia","Ibarra","Juárez","Klein","Lozano","Maldonado","Nogueira","Oliva","Pardo","Quesada","Ramos","Sande","Tordera","Urrea","Valls","Wender","Ximénez","Yuste","Zorrilla","Abad","Bonet","Calvo","Donaire","Espí","Ferrer","Gámez","Hervás","Ipiña","Jove","Lillo","Murcia","Nieto","Ortega","Pedrosa","Quílez","Rueda","Solana","Tabares","Ubach","Vilar","Anglada","Bermejo","Carrasco","Dávila","Escudero","Fontana","Galíndez","Herrán","Izquierdo","Jaén","Leiva","Montoro","Navas","Olivares","Pizarro","Quintana","Robledo","Salgado","Trujillo","Useros","Vázquez","Yáñez","Zamarro"];
+const CAP_TITULOS=["La estación vacía","El cuarto sin ventanas","El recibo quemado","Los nombres bajo la cama","La llamada de medianoche","El pasillo de cal","La carpeta de hule","La coartada de marzo","El andén equivocado","Cartas sin remite","El reloj parado","La fotografía velada","El sótano húmedo","Tres golpes en la puerta","La factura tachada","El abrigo prestado","Lo que dijo el portero","El silencio del jueves","La libreta azul","El último tranvía","Cenizas en el lavabo","La voz al otro lado","El número repetido","La huella en el polvo","El cajón forzado","Una cita que no fue","El nombre subrayado","Bajo la luz del rellano"];
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const VOC=new Set(["a","e","i","o","u"]);
+const vocales=s=>{s=norm(s);let n=0;for(const c of s)if(VOC.has(c))n++;return n;};
+const consonantes=s=>{s=norm(s).replace(/[^a-z]/g,"");let n=0;for(const c of s)if(!VOC.has(c))n++;return n;};
+const repetida=s=>{s=norm(s).replace(/[^a-z]/g,"");const m={};for(const c of s){if(m[c])return true;m[c]=1;}return false;};
+const silabas=s=>{s=norm(s);let n=0,p=false;for(const c of s){const v=VOC.has(c);if(v&&!p)n++;p=v;}return n;};
+const alfa=ch=>norm(ch).charCodeAt(0)-96;const ape1=s=>s.apellido.split(" ")[0];
+
+function generar(){
+  const rng=mulberry32(hashStr(SEED));const suspects=new Array(TOTAL);
+  let pagina=1,capitulo=1,nEnPag=0,pEnCap=0,capTarget=12+Math.floor(rng()*18),pageTarget=18+Math.floor(rng()*11),fila=0,columna=0;const COLS=3;
+  const chapterMeta={};
+  for(let i=0;i<TOTAL;i++){
+    if(nEnPag>=pageTarget){pagina++;nEnPag=0;fila=0;columna=0;pEnCap++;pageTarget=18+Math.floor(rng()*11);if(pEnCap>=capTarget){capitulo++;pEnCap=0;capTarget=12+Math.floor(rng()*18);}}
+    const nombre=NOMBRES[Math.floor(rng()*NOMBRES.length)];let apellido=APELLIDOS[Math.floor(rng()*APELLIDOS.length)];
+    if(rng()<0.22)apellido+=" "+APELLIDOS[Math.floor(rng()*APELLIDOS.length)];
+    let im="";if(rng()<0.15)im=" "+String.fromCharCode(65+Math.floor(rng()*26))+".";
+    const tituloCapitulo=CAP_TITULOS[(capitulo-1)%CAP_TITULOS.length];
+    const codigoExpediente="EXP-"+String(10000+i).slice(-5)+"-"+String.fromCharCode(65+(i%26))+(i%10);
+    // metadatos ocultos deterministas
+    const md={
+      tinta:(h2(i,"tinta")&1)===1, doblez:(h2(i,"doblez")&1)===1, clip:(h2(i,"clip")&1)===1,
+      subrayado:(h2(i,"subr")&1)===1, foto:(h2(i,"foto")&1)===1, quemado:(h2(i,"quem")&1)===1,
+      humeda:(h2(i,"hum")&1)===1, anotada:(h2(i,"anot")&1)===1,
+      sello:h2(i,"sello")%4, margen:h2(i,"margen")%10, hora:h2(i,"hora")%24
+    };
+    const s={id:i,nombre,apellido,nombreCompleto:nombre+im+" "+apellido,nombreNormalizado:norm(nombre+" "+apellido),codigoExpediente,pagina,capitulo,tituloCapitulo,fila,columna,indiceGlobal:i,etiquetas:[],metadatos:md};
+    suspects[i]=s;
+    if(!chapterMeta[capitulo])chapterMeta[capitulo]={titulo:tituloCapitulo,pages:new Set(),count:0};
+    chapterMeta[capitulo].pages.add(pagina);chapterMeta[capitulo].count++;
+    nEnPag++;columna=(columna+1)%COLS;if(columna===0)fila++;
+  }
+  const byPage={};for(const s of suspects)(byPage[s.pagina]=byPage[s.pagina]||[]).push(s);
+  const pageStat={};for(const p in byPage){const arr=byPage[p];const m={};for(const x of arr){const c=norm(x.nombre)[0];m[c]=(m[c]||0)+1;}pageStat[p]={size:arr.length,dup:Object.values(m).some(v=>v>=2)};}
+  const cp=Object.values(chapterMeta).map(c=>c.pages.size).sort((a,b)=>a-b);const medChapPages=cp[Math.floor(cp.length/2)];
+  return {suspects,byPage,chapterMeta,pageStat,medChapPages,maxPagina:pagina,maxCapitulo:capitulo};
+}
+
+function candidatos(world,k){
+  const {pageStat,chapterMeta,medChapPages}=world;const nom=norm(k.nombre),ape=norm(ape1(k)),md=k.metadatos;const C=[];const add=o=>C.push(o);
+  const SELLOS=["circular azul","triangular rojo","cuadrado negro","ovalado verde"];
+  // --- metadatos narrativos (independientes ~50% / categóricos) ---
+  const bools=[["tinta","una mancha de tinta seca","Pasó el pulgar por la ficha: la yema salió azul."],
+    ["doblez","una esquina doblada hacia dentro","Alguien marcó esa ficha doblándola, con prisa."],
+    ["clip","un clip oxidado sujetándola","El óxido del clip había teñido el borde del papel."],
+    ["subrayado","el nombre subrayado a mano","Una línea temblorosa cruzaba el nombre, dos veces."],
+    ["foto","una fotografía grapada","Bajo la grapa asomaba el filo de una foto velada."],
+    ["quemado","un borde quemado","El fuego solo había rozado esa ficha. No fue casualidad."],
+    ["humeda","el papel ondulado por la humedad","La ficha se había hinchado, como guardada bajo tierra."],
+    ["anotada","una anotación a lápiz al dorso","Al dorso, tres palabras a lápiz que Clara borró a medias."]];
+  for(const [key,desc,narr] of bools){const val=md[key];
+    add({cat:"narrativa",key:"md_"+key,test:s=>s.metadatos[key]===val,titulo:"La ficha marcada",narr,
+      claro:val?`La ficha del asesino tiene ${desc}.`:`La ficha del asesino NO tiene ${desc.replace(/^un[a]? /,"")}.`});}
+  add({cat:"narrativa",key:"md_sello",test:s=>s.metadatos.sello===md.sello,titulo:"El sello del archivero",
+    narr:"Cada ficha lleva un sello distinto. El del culpable era inconfundible.",
+    claro:`El sello de la ficha del asesino es ${SELLOS[md.sello]}.`});
+  add({cat:"narrativa",key:"md_margen",test:s=>s.metadatos.margen===md.margen,titulo:"El número al margen",
+    narr:"Un número minúsculo, escrito al margen con bolígrafo rojo.",
+    claro:`Al margen de la ficha del asesino hay anotado el número ${md.margen}.`});
+  add({cat:"narrativa",key:"md_hora",test:s=>s.metadatos.hora===md.hora,titulo:"El recibo y la hora",
+    narr:"Un recibo doblado mencionaba una hora exacta. Clara la rodeó con un círculo.",
+    claro:`El recibo asociado al asesino marca las ${String(md.hora).padStart(2,"0")}:00.`});
+  add({cat:"narrativa",key:"md_margen_par",test:s=>(s.metadatos.margen%2===0)===(md.margen%2===0),titulo:"Par o impar al margen",
+    narr:"«Importa si el número del margen es par o impar», anotó Clara aparte.",
+    claro:`El número al margen de la ficha del asesino es ${md.margen%2===0?"PAR":"IMPAR"}.`});
+
+  // --- nombre / apellido ---
+  add({cat:"nombre",key:"ini_nom",test:s=>norm(s.nombre)[0]===nom[0],titulo:"La primera letra del miedo",narr:"Clara subrayó una sola inicial al margen. La del nombre del culpable.",claro:`El nombre de pila empieza por «${k.nombre[0].toUpperCase()}».`});
+  add({cat:"nombre",key:"ini_ape",test:s=>norm(ape1(s))[0]===ape[0],titulo:"El apellido en el sobre",narr:"En un sobre roto solo se leía la primera letra de un apellido.",claro:`El primer apellido empieza por «${ape1(k)[0].toUpperCase()}».`});
+  add({cat:"nombre",key:"len_nom",test:s=>norm(s.nombre).length===nom.length,titulo:"Contar las letras",narr:"«No es largo, no es corto», escribió. «Es exacto.»",claro:`El nombre de pila tiene exactamente ${nom.length} letras.`});
+  add({cat:"nombre",key:"len_ape",test:s=>norm(ape1(s)).length===ape.length,titulo:"La medida del apellido",narr:"Midió el apellido con el canto del lápiz, letra a letra.",claro:`El primer apellido tiene exactamente ${ape.length} letras.`});
+  add({cat:"nombre",key:"voc_nom",test:s=>vocales(s.nombre)===vocales(k.nombre),titulo:"Solo las abiertas",narr:"Marcó con un círculo las vocales del nombre.",claro:`El nombre de pila contiene exactamente ${vocales(k.nombre)} vocales.`});
+  add({cat:"nombre",key:"last_ape",test:s=>{const a=norm(ape1(s));return a[a.length-1]===ape[ape.length-1];},titulo:"Cómo termina todo",narr:"Lo último que escribió fue una sola letra, al final de la hoja.",claro:`El primer apellido termina en «${ape[ape.length-1]}».`});
+  add({cat:"nombre",key:"rep",test:s=>repetida(s.nombre+ape1(s))===repetida(k.nombre+ape1(k)),titulo:"El eco de una letra",narr:"«Una letra vuelve», escribió. «Como un eco.»",claro:repetida(k.nombre+ape1(k))?"En el nombre+primer apellido hay al menos una letra REPETIDA.":"En el nombre+primer apellido NO se repite ninguna letra."});
+  add({cat:"nombre",key:"sil",test:s=>silabas(s.nombre)===silabas(k.nombre),titulo:"El ritmo del nombre",narr:"Contó golpes de voz con los nudillos.",claro:`El nombre de pila tiene ${silabas(k.nombre)} grupos de vocales.`});
+  add({cat:"nombre",key:"cons",test:s=>consonantes(s.nombre+ape1(s))===consonantes(k.nombre+ape1(k)),titulo:"Las letras duras",narr:"Apartó las vocales y contó lo áspero del nombre.",claro:`El nombre+primer apellido tiene ${consonantes(k.nombre+ape1(k))} consonantes.`});
+
+  // --- cruzadas ---
+  const compIni=nom[0]===ape[0];add({cat:"cruzada",key:"esp_ini",test:s=>(norm(s.nombre)[0]===norm(ape1(s))[0])===compIni,titulo:"El espejo de las iniciales",narr:"«Las dos letras se miran… o no.»",claro:compIni?"Nombre y primer apellido empiezan por la MISMA letra.":"Nombre y primer apellido empiezan por letras DISTINTAS."});
+  const sp=(alfa(nom[0])+alfa(ape[0]))%2===0;add({cat:"cruzada",key:"suma_ini",test:s=>((alfa(norm(s.nombre)[0])+alfa(norm(ape1(s))[0]))%2===0)===sp,titulo:"La suma de dos puertas",narr:"«Suma la puerta del nombre y la del apellido (A=1, B=2…).»",claro:`Con A=1,B=2…, inicial del nombre + inicial del apellido suman un número ${sp?"PAR":"IMPAR"}.`});
+
+  // --- página ---
+  const par=k.pagina%2===0;add({cat:"pagina",key:"par",test:s=>(s.pagina%2===0)===par,titulo:"La esquina del folio",narr:"Una marca indicaba si el folio era par o impar.",claro:`El asesino está en una página ${par?"PAR":"IMPAR"}.`});
+  const psize=pageStat[k.pagina].size;add({cat:"pagina",key:"psize",test:s=>pageStat[s.pagina].size===psize,titulo:"La página llena",narr:"Contó los nombres de la hoja del culpable.",claro:`La página del asesino contiene exactamente ${psize} nombres.`});
+  const pdig=String(k.pagina).slice(-1);add({cat:"pagina",key:"pdig",test:s=>String(s.pagina).slice(-1)===pdig,titulo:"El folio marcado",narr:"El número de página terminaba en una cifra repetida en sueños.",claro:`El número de página termina en «${pdig}».`});
+  if(pageStat[k.pagina].dup)add({cat:"cruzada",key:"pdup",test:s=>pageStat[s.pagina].dup,titulo:"La página no estaba limpia",narr:"«La página del culpable compartía espacio con una repetición.»",claro:"En la página del asesino hay al menos dos personas con la misma inicial de nombre."});
+
+  // --- posición ---
+  add({cat:"posicion",key:"col",test:s=>s.columna===k.columna,titulo:"La columna del dedo",narr:"Una mancha siempre en la misma columna.",claro:`El asesino aparece en la columna ${k.columna+1} de 3.`});
+  for(const M of [3,4,5,7]){const r=k.indiceGlobal%M;add({cat:"posicion",key:"mod"+M,test:s=>s.indiceGlobal%M===r,titulo:`El ${M} del archivo`,narr:`«Cada ${M} renglones el archivo respira distinto.»`,claro:`En el orden global (desde 0), el número del asesino deja resto ${r} entre ${M}.`});}
+
+  // --- capítulo ---
+  const grande=chapterMeta[k.capitulo].pages.size>=medChapPages;add({cat:"capitulo",key:"chaplen",test:s=>(chapterMeta[s.capitulo].pages.size>=medChapPages)===grande,titulo:"Capítulo grueso o fino",narr:"Pesó los capítulos con la mano.",claro:grande?`El capítulo del asesino tiene ${medChapPages} páginas o más.`:`El capítulo del asesino tiene menos de ${medChapPages} páginas.`});
+  const tnorm=norm(k.tituloCapitulo).replace(/[^a-z]/g,"");let lc=null;for(const ch of ape)if(tnorm.includes(ch)){lc=ch;break;}
+  if(lc)add({cat:"capitulo",key:"titulo",test:s=>{const t=norm(s.tituloCapitulo).replace(/[^a-z]/g,"");const a=norm(ape1(s));return t.includes(lc)&&a.includes(lc);},titulo:"El título que delata",narr:"El título del capítulo y el apellido compartían una letra.",claro:`El título del capítulo del asesino contiene la letra «${lc}», y su apellido también.`});
+
+  // --- pistas DÉBILES (conservan mucho, para estirar la cola de la curva) ---
+  // sello ≠ v  (conserva ~0.75 cada una)
+  for(let v=0;v<4;v++){ if(v===md.sello) continue;
+    add({cat:"narrativa",key:"w_sello"+v,test:s=>s.metadatos.sello!==v,titulo:"El sello que no era",narr:"Clara descartó de un plumazo uno de los tipos de sello.",
+      claro:`El sello de la ficha del asesino NO es ${SELLOS[v]}.`}); }
+  // margen ≠ v  (conserva ~0.9 cada una) — para todos los demás valores
+  for(let v=0;v<10;v++){ if(v===md.margen) continue;
+    add({cat:"narrativa",key:"w_marg"+v,test:s=>s.metadatos.margen!==v,titulo:"El margen descartado",narr:"Un número del margen quedó tachado con rabia: no era ese.",
+      claro:`El número al margen del asesino NO es el ${v}.`}); }
+  // hora ≠ v  (conserva ~0.96 cada una) — banco amplio de cifras de reloj
+  for(let v=0;v<24;v++){ if(v===md.hora) continue;
+    add({cat:"narrativa",key:"w_hora"+v,test:s=>s.metadatos.hora!==v,titulo:"La hora que no marcaba",narr:"Una hora aparecía tachada en el recibo. No era la del crimen.",
+      claro:`El recibo del asesino NO marca las ${String(v).padStart(2,"0")}:00.`}); }
+  { const franja=Math.floor(md.hora/6); const NOM=["la madrugada (00–05)","la mañana (06–11)","la tarde (12–17)","la noche (18–23)"];
+    add({cat:"narrativa",key:"w_franja",test:s=>Math.floor(s.metadatos.hora/6)===franja,titulo:"La franja del recibo",narr:"El recibo no daba la hora exacta, pero sí el momento del día.",
+      claro:`La hora del recibo del asesino cae en ${NOM[franja]}.`}); }
+  { const alta=md.margen>=5; add({cat:"narrativa",key:"w_margmitad",test:s=>(s.metadatos.margen>=5)===alta,titulo:"Mitad alta, mitad baja",narr:"«El número del margen, ¿de los altos o de los bajos?»",
+      claro:`El número al margen del asesino es ${alta?"5 o mayor":"menor que 5"}.`}); }
+  { const hpar=md.hora%2===0; add({cat:"narrativa",key:"w_horapar",test:s=>(s.metadatos.hora%2===0)===hpar,titulo:"La aguja del reloj",narr:"La hora del recibo era de las redondas… o no.",
+      claro:`La hora del recibo del asesino es ${hpar?"PAR":"IMPAR"}.`}); }
+  // página: último dígito ≠ d (conserva ~0.9)
+  for(const d of [0,1,2,3,4,5,6,7,8,9]){ if(String(k.pagina).slice(-1)===String(d)) continue;
+    add({cat:"pagina",key:"w_pdig"+d,test:s=>String(s.pagina).slice(-1)!==String(d),titulo:"El folio descartado",narr:"Una cifra del número de página quedó descartada.",
+      claro:`El número de página del asesino NO termina en «${d}».`}); }
+
+  return C;
+}
+// discriminadores finos para la pista 18
+function discrim(world,k){const nom=norm(k.nombre),ape=norm(ape1(k));const D=[];const add=o=>D.push(o);
+  for(let p=1;p<Math.min(nom.length,5);p++)add({cat:"nombre",key:"d_pn"+p,test:s=>{const n=norm(s.nombre);return n.length>p&&n[p]===nom[p];},titulo:"La letra escondida del nombre",narr:"Una letra del nombre, ni la primera ni la última, lo separaba de todos.",claro:`La letra nº ${p+1} del nombre de pila es «${nom[p]}».`});
+  for(let p=1;p<Math.min(ape.length,5);p++)add({cat:"nombre",key:"d_pa"+p,test:s=>{const a=norm(ape1(s));return a.length>p&&a[p]===ape[p];},titulo:"Dentro del apellido",narr:"En el apellido había una letra clave en mitad de la palabra.",claro:`La letra nº ${p+1} del primer apellido es «${ape[p]}».`});
+  const tot=(nom+ape).length;add({cat:"cruzada",key:"d_tot",test:s=>(norm(s.nombre)+norm(ape1(s))).length===tot,titulo:"La cuenta final",narr:"Sumó todas las letras del nombre y del apellido.",claro:`Nombre + primer apellido suman exactamente ${tot} letras.`});
+  add({cat:"posicion",key:"d_fila",test:s=>s.fila===k.fila,titulo:"El renglón exacto",narr:"Importaba el renglón exacto dentro de la hoja.",claro:`El asesino está en el renglón nº ${k.fila+1} de su página.`});
+  for(const M of [11,13,17,19,23,29]){const r=k.indiceGlobal%M;add({cat:"posicion",key:"d_mod"+M,test:s=>s.indiceGlobal%M===r,titulo:"El número primo",narr:"Un número primo escondido en el orden del archivo señalaba al culpable.",claro:`El número de orden global deja resto ${r} al dividir entre ${M}.`});}
+  add({cat:"narrativa",key:"d_expdig",test:s=>s.codigoExpediente.slice(-1)===k.codigoExpediente.slice(-1),titulo:"El dígito del expediente",narr:"El último dígito del código coincidía con uno en la palma de Clara.",claro:`El código de expediente termina en «${k.codigoExpediente.slice(-1)}».`});
+  return D;
+}
+
+// 17 objetivos front-loaded (tras cada una de las 17 primeras pistas). La 18ª deja 1.
+
+window.__ENG__={generar,candidatos,discrim,hashStr,mulberry32,SEED,TOTAL};
+</script>
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useEffect, useRef, useCallback } = React;
+
+/* ====================== CONFIG / DEV ====================== */
+const DEV_MODE = false;            // por defecto false (ver requisitos)
+const E = window.__ENG__;          // motor determinista validado
+const STORE_KEY = "archivo47000_clara_voss_v1";
+
+/* 18 claves de pista en ORDEN (validadas en motor: 47000 -> 1, solución única) */
+const CLUE_KEYS = ["mod3","cons","suma_ini","chaplen","par","titulo","md_foto","w_horapar","sil","col","w_marg0","w_pdig7","w_pdig3","mod4","md_doblez","voc_nom","pdig","d_pn1"];
+
+/* Ayudas progresivas (3 niveles) por clave de pista */
+const HINTS = {
+  mod3:["El orden en que cada nombre cae en el archivo no es casual.","Cuenta desde 0. Divide el número de orden global entre 3 y mira el resto.","Solo sirven los sospechosos cuyo índice global deja resto 2 al dividir entre 3."],
+  cons:["Las letras duras del nombre pesan más de lo que parece.","Junta el nombre de pila y el primer apellido y aparta las vocales.","Cuenta las consonantes de nombre+primer apellido: deben ser exactamente 6."],
+  suma_ini:["Cada letra esconde un número según su lugar en el abecedario.","A=1, B=2, C=3… Toma la inicial del nombre y la del primer apellido.","Suma esos dos números: el total tiene que ser IMPAR."],
+  chaplen:["No todos los capítulos del archivo tienen el mismo grosor.","Mira cuántas páginas tiene el capítulo donde está cada sospechoso (en su ficha).","El asesino está en un capítulo de MENOS de 21 páginas."],
+  par:["El número de la hoja deja su propia marca.","Fíjate solo en si el número de página es par o impar.","El asesino está en una página de número IMPAR."],
+  titulo:["A veces el título del capítulo habla del culpable.","Busca una letra que esté a la vez en el título del capítulo y en el primer apellido.","El título del capítulo y el primer apellido del asesino comparten la letra «o»."],
+  md_foto:["Algunas fichas llevaban algo enganchado.","Abre el detalle de la ficha: indica si tiene una fotografía grapada.","La ficha del asesino SÍ tiene una fotografía grapada."],
+  w_horapar:["Un recibo arrugado marcaba una hora.","En el detalle de la ficha verás la hora del recibo; importa par/impar.","La hora del recibo del asesino es PAR."],
+  sil:["El nombre tiene un ritmo, casi musical.","Cuenta los grupos de vocales seguidas dentro del nombre de pila.","El nombre de pila del asesino tiene 2 grupos de vocales (p. ej. Di-mas)."],
+  col:["Cada hoja reparte los nombres en tres columnas.","Mira en qué columna cae el sospechoso dentro de su página.","El asesino está en la 3ª columna (de 3)."],
+  w_marg0:["Al margen de las fichas hay un número escrito en rojo.","Clara tachó con rabia uno de esos números del margen.","El número al margen del asesino NO es el 0."],
+  w_pdig7:["El número de la página esconde un descarte.","Vuelve a mirar el ÚLTIMO dígito del número de página.","La página del asesino NO termina en «7»."],
+  w_pdig3:["Otra cifra final de página queda fuera.","De nuevo, el último dígito del número de página.","La página del asesino NO termina en «3»."],
+  mod4:["El orden global vuelve a hablar.","Divide el índice global entre 4 y mira el resto.","El índice global del asesino deja resto 0 entre 4 (es múltiplo de 4)."],
+  md_doblez:["Alguien marcó una ficha con prisa.","En el detalle se indica si la ficha tiene una esquina doblada.","La ficha del asesino tiene una esquina doblada hacia dentro."],
+  voc_nom:["Vuelve al nombre de pila y a sus vocales.","Cuenta cuántas vocales tiene el nombre de pila (contando repetidas).","El nombre de pila del asesino contiene exactamente 2 vocales."],
+  pdig:["El último dígito de la página, ahora en positivo.","Ya sabes que no acaba en 7 ni en 3… ¿en qué acaba entonces?","La página del asesino termina en «1»."],
+  d_pn1:["La pista final está en una sola letra del nombre.","No es la primera letra del nombre; es la siguiente.","La 2ª letra del nombre de pila del asesino es «i»."]
+};
+
+const SELLOS = ["circular azul","triangular rojo","cuadrado negro","ovalado verde"];
+const diffOf = (i)=> i<5?{lab:"Accesible",n:1,c:"text-verdin"} : i<10?{lab:"De campo",n:2,c:"text-ambar"} : i<15?{lab:"Cruzada",n:3,c:"text-ambar"} : i<17?{lab:"Crítica",n:4,c:"text-sangre"} : {lab:"Decisiva",n:5,c:"text-sangre"};
+
+const TENSION = [
+  {at:2000,msg:"El archivo empieza a respirar."},
+  {at:8000,msg:"Quedan menos voces en la lista."},
+  {at:20000,msg:"El papel se va quedando en silencio."},
+  {at:35000,msg:"Uno de ellos sigue sin caer."},
+  {at:44000,msg:"La coartada de Clara depende de un solo nombre."},
+  {at:46500,msg:"Casi puedes oír cómo respira el que queda."}
+];
+
+/* ====================== PERSISTENCIA (try/catch) ====================== */
+function loadState(){ try{ const r=localStorage.getItem(STORE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function saveState(o){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(o)); return true; }catch(e){ return false; } }
+function wipeState(){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+
+/* ====================== CONSTRUCCIÓN DEL JUEGO (una vez) ====================== */
+function buildGame(){
+  const world = E.generar();
+  const rk = E.mulberry32(E.hashStr(E.SEED+"_KILLER"));
+  const killer = world.suspects[Math.floor(rk()*world.suspects.length)];
+  const bank = E.candidatos(world,killer).concat(E.discrim(world,killer));
+  const byKey = {}; for(const c of bank) byKey[c.key]=c;
+  const clues = CLUE_KEYS.map((key,i)=>{ const c=byKey[key]; const d=diffOf(i);
+    return { idx:i, num:i+1, key, titulo:c.titulo, narrativa:c.narr, claro:c.claro, categoria:c.cat, test:c.test, dificultad:d.lab, nivel:d.n, color:d.c, ayudas:HINTS[key] }; });
+  return { world, killer, clues };
+}
+
+/* ====================== UI HELPERS ====================== */
+const Estrellas = ({n})=> <span className="tracking-tight">{"●".repeat(n)}<span className="opacity-25">{"●".repeat(5-n)}</span></span>;
+const catLabel = {nombre:"NOMBRE",pagina:"PÁGINA",capitulo:"CAPÍTULO",posicion:"POSICIÓN",cruzada:"CRUZADA",narrativa:"NARRATIVA"};
+
+function Sello({tipo}){
+  if(tipo==="tachado") return <span className="stamp stamp-rot stamp-desc text-[10px]">Descartado</span>;
+  if(tipo==="marcado") return <span className="stamp stamp-rot stamp-susp text-[10px]">Sospechoso</span>;
+  if(tipo==="fav") return <span className="stamp stamp-rot stamp-pend text-[10px]">Seguimiento</span>;
+  return null;
+}
+
+/* metadatos visibles de una ficha (para resolver las pistas narrativas) */
+function MetaFicha({s}){
+  const md=s.metadatos;
+  const flags=[["foto","Fotografía grapada"],["doblez","Esquina doblada"],["clip","Clip oxidado"],["subrayado","Nombre subrayado"],["tinta","Mancha de tinta"],["quemado","Borde quemado"],["humeda","Papel húmedo"],["anotada","Nota a lápiz"]];
+  return (
+    <div className="text-[12px] leading-relaxed">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+        <div><span className="opacity-60">Sello:</span> {SELLOS[md.sello]}</div>
+        <div><span className="opacity-60">Margen:</span> nº {md.margen}</div>
+        <div><span className="opacity-60">Recibo:</span> {String(md.hora).padStart(2,"0")}:00</div>
+        <div><span className="opacity-60">Renglón:</span> {s.fila+1} · col {s.columna+1}/3</div>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {flags.map(([k,t])=> md[k] ? <span key={k} className="px-1.5 py-0.5 rounded-sm bg-tinta/10 border border-tinta/30 text-tinta/80 text-[10.5px]">{t}</span> : null)}
+        {flags.every(([k])=>!md[k]) && <span className="opacity-50 text-[10.5px]">Ficha sin marcas físicas.</span>}
+      </div>
+    </div>
+  );
+}
+
+/* ====================== APP ====================== */
+function App(){
+  const game = useMemo(buildGame, []);
+  const { world, killer, clues } = game;
+  const TOTAL = world.suspects.length;
+
+  const saved = useMemo(loadState, []);
+  const [screen,setScreen] = useState(saved?"inicio":"inicio"); // inicio siempre primero
+  const [tab,setTab] = useState("nombres");
+  const [tachados,setTachados] = useState(()=> new Set(saved?.tachados||[]));
+  const [marcados,setMarcados] = useState(()=> new Set(saved?.marcados||[]));
+  const [favoritos,setFavoritos] = useState(()=> new Set(saved?.favoritos||[]));
+  const [notas,setNotas] = useState(saved?.notas||"");
+  const [pistasUsadas,setPistasUsadas] = useState(()=> new Set(saved?.pistasUsadas||[]));
+  const [interp,setInterp] = useState(saved?.interp||{});
+  const [ayudaNivel,setAyudaNivel] = useState(saved?.ayudaNivel||{});
+  const [log,setLog] = useState(saved?.log||[]);
+  const [undo,setUndo] = useState([]);
+  const [detalle,setDetalle] = useState(null);
+  const [toast,setToast] = useState(null);
+  const [tensionDone,setTensionDone] = useState(()=> new Set(saved?.tensionDone||[]));
+  const [finalOpen,setFinalOpen] = useState(false);
+  const [resultado,setResultado] = useState(null); // {ok, suspect}
+  const hayProgreso = !!saved && ((saved.tachados?.length||0)>0 || (saved.pistasUsadas?.length||0)>0 || (saved.notas||"").length>0);
+
+  /* ---- persistencia con debounce ---- */
+  const tRef=useRef();
+  useEffect(()=>{
+    clearTimeout(tRef.current);
+    tRef.current=setTimeout(()=>{
+      saveState({tachados:[...tachados],marcados:[...marcados],favoritos:[...favoritos],notas,pistasUsadas:[...pistasUsadas],interp,ayudaNivel,log:log.slice(-120),tensionDone:[...tensionDone],ts:Date.now()});
+    },500);
+  },[tachados,marcados,favoritos,notas,pistasUsadas,interp,ayudaNivel,log,tensionDone]);
+
+  const activos = TOTAL - tachados.size;
+  const addLog = useCallback((msg)=> setLog(l=>[{t:Date.now(),msg},...l].slice(0,120)),[]);
+  const flash = useCallback((msg)=>{ setToast({msg,id:Math.random()}); },[]);
+
+  /* tensión por umbral de tachados */
+  useEffect(()=>{
+    for(const ev of TENSION){ if(tachados.size>=ev.at && !tensionDone.has(ev.at)){ setTensionDone(s=>new Set(s).add(ev.at)); flash(ev.msg); break; } }
+  },[tachados.size]); // eslint-disable-line
+
+  /* ---- acciones sospechoso ---- */
+  const tachar = useCallback((id)=>{ setTachados(s=>{ if(s.has(id))return s; const n=new Set(s); n.add(id); return n;}); setUndo(u=>[{type:"tachar",ids:[id]},...u].slice(0,40)); },[]);
+  const restaurar = useCallback((id)=>{ setTachados(s=>{ if(!s.has(id))return s; const n=new Set(s); n.delete(id); return n;}); },[]);
+  const toggleTachar = useCallback((id)=>{ setTachados(s=>{ const n=new Set(s); if(n.has(id)){n.delete(id);} else {n.add(id); setUndo(u=>[{type:"tachar",ids:[id]},...u].slice(0,40));} return n;}); },[]);
+  const toggleMarcar = useCallback((id)=>{ setMarcados(s=>{ const n=new Set(s); n.has(id)?n.delete(id):n.add(id); return n;}); },[]);
+  const toggleFav = useCallback((id)=>{ setFavoritos(s=>{ const n=new Set(s); n.has(id)?n.delete(id):n.add(id); return n;}); },[]);
+  const deshacer = useCallback(()=>{ setUndo(u=>{ if(!u.length)return u; const [last,...rest]=u; if(last.type==="tachar"){ setTachados(s=>{const n=new Set(s); last.ids.forEach(id=>n.delete(id)); return n;}); } return rest; }); },[]);
+
+  /* tachar todos los visibles (tras búsqueda) */
+  const tacharVisibles = useCallback((ids)=>{ setTachados(s=>{ const n=new Set(s); ids.forEach(id=>n.add(id)); return n;}); setUndo(u=>[{type:"tachar",ids},...u].slice(0,40)); addLog(`Tachados ${ids.length} nombres visibles de golpe.`); },[addLog]);
+
+  const reiniciar = ()=>{ wipeState(); setTachados(new Set()); setMarcados(new Set()); setFavoritos(new Set()); setNotas(""); setPistasUsadas(new Set()); setInterp({}); setAyudaNivel({}); setLog([]); setUndo([]); setTensionDone(new Set()); setResultado(null); setScreen("inicio"); };
+
+  /* ---- comprobación final ---- */
+  const enviarInforme = (s)=>{
+    const ok = s.id===killer.id;
+    setResultado({ok,suspect:s});
+    addLog(ok?`INFORME FINAL: acusas a ${s.nombreCompleto}. Correcto.`:`Informe final rechazado: ${s.nombreCompleto} no encaja con las 18 pistas.`);
+    if(ok){ setFinalOpen(false); setScreen("final"); }
+  };
+
+  /* ================= PANTALLAS ================= */
+  if(screen==="inicio") return <Inicio onAbrir={()=>setScreen("tutorial")} onContinuar={hayProgreso?()=>setScreen("juego"):null} total={TOTAL} />;
+  if(screen==="tutorial") return <Tutorial onEntrar={()=>setScreen("juego")} total={TOTAL} />;
+  if(screen==="final") return <FinalWin killer={killer} clues={clues} onReiniciar={reiniciar} onVolver={()=>setScreen("juego")} />;
+
+  /* ================= JUEGO ================= */
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header total={TOTAL} activos={activos} tachados={tachados.size} marcados={marcados.size} pistas={pistasUsadas.size} onFinal={()=>setFinalOpen(true)} />
+      <TabBar tab={tab} setTab={setTab} pistas={pistasUsadas.size} />
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 pb-28 pt-3">
+        {tab==="nombres" && <VistaNombres world={world} tachados={tachados} marcados={marcados} favoritos={favoritos}
+            onTachar={toggleTachar} onMarcar={toggleMarcar} onFav={toggleFav} onDetalle={setDetalle} onTacharVisibles={tacharVisibles} flash={flash} />}
+        {tab==="pagina" && <VistaPagina world={world} tachados={tachados} marcados={marcados} onTachar={toggleTachar} onMarcar={toggleMarcar} onDetalle={setDetalle} />}
+        {tab==="pistas" && <VistaPistas clues={clues} usadas={pistasUsadas} setUsadas={setPistasUsadas} interp={interp} setInterp={setInterp} ayudaNivel={ayudaNivel} setAyudaNivel={setAyudaNivel} addLog={addLog} />}
+        {tab==="notas" && <VistaNotas notas={notas} setNotas={setNotas} log={log} />}
+        {tab==="stats" && <VistaStats total={TOTAL} activos={activos} tachados={tachados.size} marcados={marcados.size} favoritos={favoritos.size} pistas={pistasUsadas.size} saved={saved} world={world} killer={killer} clues={clues} onDeshacer={deshacer} undoLen={undo.length} onReiniciar={reiniciar} />}
+      </main>
+
+      {/* barra inferior fija: deshacer + informe final */}
+      <div className="fixed bottom-0 inset-x-0 z-30 bg-carbon2/95 backdrop-blur border-t border-ambar/20">
+        <div className="max-w-5xl mx-auto px-3 py-2.5 flex items-center gap-2">
+          <button onClick={deshacer} disabled={!undo.length} className="px-3 py-2 rounded text-[12px] font-cond uppercase tracking-wider border border-ambar/30 text-hueso/80 disabled:opacity-30 active:scale-95 transition">↺ Deshacer</button>
+          <div className="flex-1 text-center text-[11px] font-type text-ambar/70 truncate">{activos.toLocaleString("es")} nombres siguen en pie</div>
+          <button onClick={()=>setFinalOpen(true)} className="px-4 py-2 rounded text-[12px] font-cond uppercase tracking-wider bg-sangre text-hueso shadow-lg shadow-sangre/30 active:scale-95 transition ringpulse">Informe final</button>
+        </div>
+      </div>
+
+      {detalle && <DetalleModal s={detalle} tachado={tachados.has(detalle.id)} marcado={marcados.has(detalle.id)} fav={favoritos.has(detalle.id)}
+          onClose={()=>setDetalle(null)} onTachar={()=>toggleTachar(detalle.id)} onMarcar={()=>toggleMarcar(detalle.id)} onFav={()=>toggleFav(detalle.id)} />}
+      {finalOpen && <FinalModal world={world} onClose={()=>setFinalOpen(false)} onEnviar={enviarInforme} resultado={resultado} clearResultado={()=>setResultado(null)} marcados={marcados} favoritos={favoritos} />}
+      {toast && <div key={toast.id} className="toast fixed top-20 inset-x-0 z-40 flex justify-center pointer-events-none"><div className="bg-carbon3/95 border border-sangre/40 text-hueso px-4 py-2 rounded font-type text-[13px] shadow-xl">{toast.msg}</div></div>}
+      {DEV_MODE && <DevBar killer={killer} clues={clues} world={world} />}
+    </div>
+  );
+}
+
+/* ====================== INICIO ====================== */
+function Inicio({onAbrir,onContinuar,total}){
+  return (
+    <div className="min-h-screen flex items-center justify-center vineta px-5">
+      <div className="max-w-xl w-full text-center fade-in">
+        <div className="font-type text-ambar/70 text-xs tracking-[.35em] uppercase mb-4">Expediente clasificado · nº 47-C</div>
+        <h1 className="font-cond font-700 leading-[0.92] text-hueso title-shadow uppercase" style={{fontSize:"clamp(40px,12vw,84px)"}}>El Archivo<br/>de los <span className="text-sangre">47.000</span></h1>
+        <p className="font-type text-hueso/70 mt-6 text-[15px] leading-relaxed">La policía cerró el caso en una tarde.<br/>Clara Voss dejó una lista de {total.toLocaleString("es")} nombres<br/>y dieciocho pistas escritas con pulso tembloroso.</p>
+        <p className="text-hueso2/80 mt-5 text-[14px] leading-relaxed max-w-md mx-auto">Entre todos esos nombres se esconde el verdadero asesino. Solo uno sobrevive a las dieciocho pistas. Encuéntralo y Clara saldrá libre.</p>
+        <div className="mt-9 flex flex-col gap-3 items-center">
+          <button onClick={onAbrir} className="w-64 py-3.5 rounded bg-sangre text-hueso font-cond uppercase tracking-[.18em] text-sm shadow-xl shadow-sangre/30 active:scale-95 transition">Abrir expediente</button>
+          {onContinuar && <button onClick={onContinuar} className="w-64 py-3 rounded border border-ambar/40 text-ambar font-cond uppercase tracking-[.18em] text-[13px] active:scale-95 transition">Continuar investigación</button>}
+        </div>
+        <div className="mt-10 text-[11px] text-hueso/30 font-type">Sin pistas falsas · Solución única · Tu progreso se guarda solo</div>
+      </div>
+    </div>
+  );
+}
+
+/* ====================== TUTORIAL ====================== */
+function Tutorial({onEntrar,total}){
+  const pts=[
+    ["Miles de nombres",`El archivo contiene ${total.toLocaleString("es")} sospechosos repartidos en páginas y capítulos, como un libro físico.`],
+    ["Un solo culpable","Exactamente uno de ellos es el asesino. Los demás son inocentes."],
+    ["Dieciocho pistas que se cruzan","Cada pista elimina sospechosos. Algunas solo cobran sentido tras aplicar otras."],
+    ["Tú tachas, el archivo no","No hay botón mágico. Lees la pista, la interpretas y tachas a mano a quien no encaja."],
+    ["Cero trampas","No hay pistas falsas ni ambigüedad. Bien interpretadas, las 18 dejan UN nombre."],
+    ["Se guarda solo","Tachados, notas y ayudas quedan guardados en este dispositivo. Puedes cerrar y volver."]
+  ];
+  return (
+    <div className="min-h-screen vineta px-5 py-10 flex items-center">
+      <div className="max-w-lg w-full mx-auto fade-in">
+        <h2 className="font-cond uppercase tracking-wider text-2xl text-hueso mb-1">Cómo se lee este archivo</h2>
+        <div className="h-px bg-ambar/30 mb-6"></div>
+        <div className="space-y-4">
+          {pts.map(([t,d],i)=>(
+            <div key={i} className="flex gap-3">
+              <div className="font-cond text-sangre text-xl w-7 shrink-0 text-right">{i+1}</div>
+              <div><div className="font-cond uppercase tracking-wide text-hueso text-[15px]">{t}</div><div className="text-hueso2/75 text-[13.5px] leading-relaxed">{d}</div></div>
+            </div>
+          ))}
+        </div>
+        <button onClick={onEntrar} className="mt-8 w-full py-3.5 rounded bg-sangre text-hueso font-cond uppercase tracking-[.18em] text-sm shadow-xl shadow-sangre/30 active:scale-95 transition">Entrar al archivo</button>
+      </div>
+    </div>
+  );
+}
+
+/* ====================== HEADER + TABS ====================== */
+function Header({total,activos,tachados,marcados,pistas,onFinal}){
+  const pct = Math.round((tachados/total)*100);
+  return (
+    <header className="sticky top-0 z-20 bg-carbon/92 backdrop-blur border-b border-ambar/20">
+      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center gap-3">
+        <div className="font-cond uppercase tracking-wider text-hueso leading-none">
+          <span className="text-sangre">Archivo</span> 47.000
+          <div className="text-[10px] text-ambar/60 tracking-[.25em] font-type">Caso Clara Voss</div>
+        </div>
+        <div className="flex-1"></div>
+        <div className="hidden sm:flex items-center gap-4 text-[12px] font-type">
+          <span className="text-hueso/70">Activos <b className="text-hueso">{activos.toLocaleString("es")}</b></span>
+          <span className="text-hueso/50">Tachados <b className="text-sangre/90">{tachados.toLocaleString("es")}</b></span>
+          <span className="text-hueso/50">Pistas <b className="text-ambar">{pistas}/18</b></span>
+        </div>
+      </div>
+      <div className="h-0.5 bg-tinta"><div className="h-full bg-gradient-to-r from-sangre to-ambar transition-all" style={{width:pct+"%"}}></div></div>
+    </header>
+  );
+}
+function TabBar({tab,setTab,pistas}){
+  const tabs=[["nombres","Nombres"],["pagina","Página"],["pistas",`Pistas ${pistas}/18`],["notas","Notas"],["stats","Datos"]];
+  return (
+    <nav className="sticky top-[57px] z-10 bg-carbon2/92 backdrop-blur border-b border-ambar/10">
+      <div className="max-w-5xl mx-auto px-2 flex">
+        {tabs.map(([k,l])=>(
+          <button key={k} onClick={()=>setTab(k)} className={"flex-1 py-2.5 text-[11.5px] font-cond uppercase tracking-wider transition relative "+(tab===k?"text-hueso":"text-hueso/45")}>
+            {l}{tab===k && <span className="absolute bottom-0 inset-x-3 h-0.5 bg-sangre"></span>}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/* ====================== VISTA NOMBRES ====================== */
+function VistaNombres({world,tachados,marcados,favoritos,onTachar,onMarcar,onFav,onDetalle,onTacharVisibles,flash}){
+  const [q,setQ]=useState("");
+  const [estado,setEstado]=useState("activos"); // todos|activos|tachados|marcados|favoritos
+  const [cap,setCap]=useState("");
+  const [pag,setPag]=useState("");
+  const [limit,setLimit]=useState(60);
+  const [confirm,setConfirm]=useState(false);
+
+  const qn = E_norm(q);
+  const filtrados = useMemo(()=>{
+    const out=[]; const S=world.suspects;
+    for(let i=0;i<S.length;i++){ const s=S[i];
+      if(estado==="activos" && tachados.has(s.id)) continue;
+      if(estado==="tachados" && !tachados.has(s.id)) continue;
+      if(estado==="marcados" && !marcados.has(s.id)) continue;
+      if(estado==="favoritos" && !favoritos.has(s.id)) continue;
+      if(cap && s.capitulo!==+cap) continue;
+      if(pag && s.pagina!==+pag) continue;
+      if(qn){ if(!(s.nombreNormalizado.includes(qn) || s.codigoExpediente.toLowerCase().includes(qn))) continue; }
+      out.push(s); if(out.length>4000) break; // tope de seguridad
+    }
+    return out;
+  },[world,qn,estado,cap,pag,tachados,marcados,favoritos]);
+
+  useEffect(()=>{ setLimit(60); },[qn,estado,cap,pag]);
+  const vis = filtrados.slice(0,limit);
+
+  return (
+    <div className="fade-in">
+      {/* buscador + filtros */}
+      <div className="flex gap-2 mb-2">
+        <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Buscar nombre, apellido o código…" className="flex-1 bg-carbon2 border border-ambar/25 rounded px-3 py-2.5 text-[14px] text-hueso placeholder:text-hueso/30 focus:outline-none focus:border-ambar/60" />
+        {q && <button onClick={()=>setQ("")} className="px-3 rounded border border-ambar/25 text-hueso/60 text-sm">✕</button>}
+      </div>
+      <div className="flex flex-wrap gap-1.5 mb-3 text-[11px]">
+        {[["activos","Activos"],["todos","Todos"],["marcados","Sospechosos"],["favoritos","Seguimiento"],["tachados","Tachados"]].map(([k,l])=>(
+          <button key={k} onClick={()=>setEstado(k)} className={"px-2.5 py-1.5 rounded-full font-cond uppercase tracking-wide border transition "+(estado===k?"bg-ambar/20 border-ambar/60 text-hueso":"border-ambar/20 text-hueso/50")}>{l}</button>
+        ))}
+        <input value={cap} onChange={e=>setCap(e.target.value.replace(/\D/g,""))} placeholder="Cap." className="w-16 bg-carbon2 border border-ambar/20 rounded-full px-3 py-1.5 text-center text-hueso placeholder:text-hueso/30 focus:outline-none" />
+        <input value={pag} onChange={e=>setPag(e.target.value.replace(/\D/g,""))} placeholder="Pág." className="w-16 bg-carbon2 border border-ambar/20 rounded-full px-3 py-1.5 text-center text-hueso placeholder:text-hueso/30 focus:outline-none" />
+      </div>
+
+      <div className="flex items-center justify-between mb-2 text-[12px] font-type">
+        <span className="text-hueso/60">{filtrados.length.toLocaleString("es")} coincidencias{filtrados.length>4000?"+":""}</span>
+        {(qn||cap||pag) && estado!=="tachados" && filtrados.length>0 &&
+          <button onClick={()=>setConfirm(true)} className="text-sangre/90 underline underline-offset-2">Tachar visibles</button>}
+      </div>
+
+      <div className="space-y-1.5">
+        {vis.map(s=> <FilaSospechoso key={s.id} s={s} tachado={tachados.has(s.id)} marcado={marcados.has(s.id)} fav={favoritos.has(s.id)} onTachar={onTachar} onMarcar={onMarcar} onFav={onFav} onDetalle={onDetalle} />)}
+        {vis.length===0 && <div className="text-center text-hueso/40 font-type py-12">Ningún nombre encaja con este filtro.</div>}
+      </div>
+      {limit<filtrados.length && <button onClick={()=>setLimit(l=>l+120)} className="mt-3 w-full py-2.5 rounded border border-ambar/25 text-ambar/80 font-cond uppercase tracking-wider text-[12px]">Cargar más ({(filtrados.length-limit).toLocaleString("es")} restantes)</button>}
+
+      {confirm && (
+        <div className="fixed inset-0 z-40 bg-black/70 flex items-center justify-center px-6" onClick={()=>setConfirm(false)}>
+          <div className="paper paper-edge max-w-sm w-full p-5 fade-in" onClick={e=>e.stopPropagation()}>
+            <div className="font-cond uppercase tracking-wide text-lg mb-1">¿Tachar todo lo visible?</div>
+            <p className="text-[13px] text-tinta/80">Vas a descartar <b>{filtrados.length.toLocaleString("es")}</b> nombres de una vez. Podrás deshacerlo.</p>
+            <div className="flex gap-2 mt-4">
+              <button onClick={()=>setConfirm(false)} className="flex-1 py-2 rounded border border-tinta/30 font-cond uppercase text-[12px]">Cancelar</button>
+              <button onClick={()=>{ onTacharVisibles(filtrados.map(s=>s.id)); setConfirm(false); flash("Tachados de golpe. El archivo se estremece."); }} className="flex-1 py-2 rounded bg-sangre text-hueso font-cond uppercase text-[12px]">Tachar {filtrados.length>1?"todos":"este"}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+const E_norm = (s)=> (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+function FilaSospechoso({s,tachado,marcado,fav,onTachar,onMarcar,onFav,onDetalle}){
+  return (
+    <div className={"group flex items-center gap-3 rounded px-3 py-2.5 border transition no-sel "+(tachado?"struck bg-carbon2/40 border-tinta/10":"bg-carbon2/70 border-ambar/10 hover:border-ambar/30")}>
+      <button onClick={()=>onTachar(s.id)} className={"w-6 h-6 shrink-0 rounded-sm border flex items-center justify-center text-[13px] "+(tachado?"border-sangre/60 text-sangre":"border-hueso/30 text-transparent group-hover:text-hueso/30")}>{tachado?"✕":"✓"}</button>
+      <button onClick={()=>onDetalle(s)} className="flex-1 text-left min-w-0">
+        <div className="nm font-body text-[15px] text-hueso truncate">{s.nombreCompleto}</div>
+        <div className="text-[10.5px] font-type text-hueso/45 truncate">{s.codigoExpediente} · pág {s.pagina} · cap {s.capitulo}</div>
+      </button>
+      {marcado && <span className="text-ambar text-xs">◆</span>}
+      {fav && <span className="text-verdin text-xs">◉</span>}
+      <button onClick={()=>onMarcar(s.id)} title="Marcar sospechoso" className={"w-7 h-7 rounded text-[13px] "+(marcado?"text-ambar":"text-hueso/25")}>◆</button>
+      <button onClick={()=>onFav(s.id)} title="Seguimiento" className={"w-7 h-7 rounded text-[13px] "+(fav?"text-verdin":"text-hueso/25")}>◉</button>
+    </div>
+  );
+}
+
+/* ====================== VISTA PÁGINA (LIBRO) ====================== */
+function VistaPagina({world,tachados,marcados,onTachar,onMarcar,onDetalle}){
+  const [pagina,setPagina]=useState(()=> 1);
+  const [goto,setGoto]=useState("");
+  const max=world.maxPagina;
+  const lista = world.byPage[pagina]||[];
+  const titulo = lista[0]?.tituloCapitulo||"—";
+  const capNum = lista[0]?.capitulo||"—";
+  // 3 columnas
+  const cols=[[],[],[]]; lista.forEach(s=> cols[s.columna%3].push(s));
+  return (
+    <div className="fade-in">
+      <div className="flex items-center gap-2 mb-3">
+        <button onClick={()=>setPagina(p=>Math.max(1,p-1))} className="px-3 py-2 rounded border border-ambar/25 text-hueso/80">‹</button>
+        <div className="flex-1 text-center">
+          <div className="font-cond uppercase tracking-wider text-hueso text-sm">Página {pagina} <span className="text-hueso/40">/ {max}</span></div>
+          <div className="text-[11px] font-type text-ambar/70">Cap. {capNum} · {titulo}</div>
+        </div>
+        <button onClick={()=>setPagina(p=>Math.min(max,p+1))} className="px-3 py-2 rounded border border-ambar/25 text-hueso/80">›</button>
+      </div>
+      <div className="flex gap-2 mb-3 justify-center">
+        <input value={goto} onChange={e=>setGoto(e.target.value.replace(/\D/g,""))} placeholder="Ir a página…" className="w-32 bg-carbon2 border border-ambar/25 rounded px-3 py-2 text-center text-[13px] text-hueso placeholder:text-hueso/30 focus:outline-none" />
+        <button onClick={()=>{ const n=Math.min(max,Math.max(1,+goto||1)); setPagina(n); setGoto(""); }} className="px-4 rounded border border-ambar/30 text-ambar font-cond uppercase text-[12px]">Ir</button>
+      </div>
+
+      <div className="paper paper-edge p-4 sm:p-6 relative">
+        <div className="tape" style={{top:-12,left:"40%",transform:"rotate(-3deg)"}}></div>
+        <div className="flex justify-between items-baseline mb-3 border-b border-tinta/20 pb-2">
+          <span className="font-type text-[11px] text-tinta/60 uppercase tracking-widest">Archivo Voss</span>
+          <span className="font-type text-[11px] text-tinta/60">folio {pagina}</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-0.5">
+          {cols.map((c,ci)=>(
+            <div key={ci} className="space-y-0.5">
+              {c.map(s=>{ const t=tachados.has(s.id), m=marcados.has(s.id);
+                return (
+                  <div key={s.id} className="flex items-center gap-1.5 group">
+                    <button onClick={()=>onDetalle(s)} className={"flex-1 text-left text-[13px] leading-snug py-0.5 truncate "+(t?"text-tinta/35 line-through decoration-sangre decoration-2":"text-tinta/90")}>
+                      {m && <span className="text-ambarD">◆ </span>}{s.nombreCompleto}
+                    </button>
+                    <button onClick={()=>onTachar(s.id)} className={"opacity-0 group-hover:opacity-100 text-[11px] px-1 "+(t?"text-verdin opacity-100":"text-sangre")}>{t?"↺":"✕"}</button>
+                  </div>
+                );})}
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 pt-2 border-t border-tinta/20 text-center font-type text-[10px] text-tinta/50">{lista.length} nombres en este folio · toca un nombre para abrir su ficha</div>
+      </div>
+    </div>
+  );
+}
+
+/* ====================== VISTA PISTAS ====================== */
+function VistaPistas({clues,usadas,setUsadas,interp,setInterp,ayudaNivel,setAyudaNivel,addLog}){
+  return (
+    <div className="fade-in space-y-3">
+      <p className="font-type text-[12.5px] text-hueso/55 leading-relaxed px-1">Dieciocho notas de Clara, de la más amplia a la más fina. Léelas, interprétalas y tacha tú a quien no encaje. No hay botón que las aplique: ese es el juego.</p>
+      {clues.map(c=> <PistaCard key={c.idx} c={c} usada={usadas.has(c.idx)} onUsar={()=>{ setUsadas(s=>{const n=new Set(s); n.has(c.idx)?n.delete(c.idx):n.add(c.idx); return n;}); }} interp={interp[c.idx]||""} setInterp={(v)=>setInterp(o=>({...o,[c.idx]:v}))} nivel={ayudaNivel[c.idx]||0} setNivel={(n)=>{ setAyudaNivel(o=>({...o,[c.idx]:n})); if(n===1) addLog(`Pediste ayuda en la pista ${c.num}.`); }} />)}
+    </div>
+  );
+}
+function PistaCard({c,usada,onUsar,interp,setInterp,nivel,setNivel}){
+  const [verClaro,setVerClaro]=useState(false);
+  return (
+    <div className={"relative rounded-lg border p-4 transition "+(usada?"bg-carbon2/40 border-verdin/30":"bg-carbon2/70 border-ambar/15")}>
+      <div className="clip" style={{right:16}}></div>
+      <div className="flex items-start gap-3">
+        <div className="font-cond text-3xl leading-none text-sangre w-9 shrink-0">{String(c.num).padStart(2,"0")}</div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-cond uppercase tracking-wide text-hueso text-[15px]">{c.titulo}</span>
+            {usada && <span className="stamp stamp-pend text-[8px] !mix-blend-normal">Usada</span>}
+          </div>
+          <div className="flex items-center gap-2 mt-0.5 text-[10px] font-type">
+            <span className="text-ambar/70">{catLabel[c.categoria]}</span>
+            <span className="text-hueso/30">·</span>
+            <span className={c.color}>{c.dificultad}</span>
+            <span className={c.color+" text-[9px]"}><Estrellas n={c.nivel} /></span>
+          </div>
+        </div>
+      </div>
+      <p className="font-type text-[14px] text-hueso/85 leading-relaxed mt-3 italic">“{c.narrativa}”</p>
+
+      <button onClick={()=>setVerClaro(v=>!v)} className="mt-3 text-[11.5px] font-cond uppercase tracking-wider text-ambar/80">{verClaro?"▾ Lectura clara":"▸ Ver lectura clara"}</button>
+      {verClaro && <div className="mt-2 bg-tinta/40 border border-ambar/15 rounded px-3 py-2 text-[13px] text-hueso/90 leading-relaxed">{c.claro}</div>}
+
+      <textarea value={interp} onChange={e=>setInterp(e.target.value)} placeholder="Tu interpretación, deducciones, nombres que sobreviven…" rows={interp?3:1}
+        className="mt-3 w-full bg-carbon/60 border border-ambar/15 rounded px-3 py-2 text-[13px] text-hueso placeholder:text-hueso/30 focus:outline-none focus:border-ambar/40 resize-y" />
+
+      <div className="flex items-center gap-2 mt-3">
+        <button onClick={onUsar} className={"px-3 py-1.5 rounded text-[11px] font-cond uppercase tracking-wider border transition active:scale-95 "+(usada?"border-verdin/50 text-verdin":"border-ambar/30 text-hueso/80")}>{usada?"✓ Marcada como usada":"Marcar como usada"}</button>
+        {nivel<3 && <button onClick={()=>setNivel(nivel+1)} className="px-3 py-1.5 rounded text-[11px] font-cond uppercase tracking-wider border border-sangre/30 text-sangre/90 active:scale-95">Pedir ayuda {nivel>0?`(${nivel}/3)`:""}</button>}
+      </div>
+      {nivel>0 && (
+        <div className="mt-3 space-y-1.5">
+          {c.ayudas.slice(0,nivel).map((a,i)=>(
+            <div key={i} className="flex gap-2 text-[12.5px] leading-relaxed">
+              <span className="font-cond text-ambar/70 shrink-0">{i+1}.</span>
+              <span className={i+1===nivel?"text-hueso/90":"text-hueso/55"}>{a}</span>
+            </div>
+          ))}
+          {nivel>=3 && <div className="text-[10.5px] font-type text-hueso/40 pt-1">No hay más ayudas para esta pista.</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ====================== VISTA NOTAS ====================== */
+function VistaNotas({notas,setNotas,log}){
+  return (
+    <div className="fade-in">
+      <div className="font-cond uppercase tracking-wide text-hueso mb-2">Bloc de la investigación</div>
+      <textarea value={notas} onChange={e=>setNotas(e.target.value)} placeholder="Teorías, candidatos, cruces de pistas… se guarda solo." rows={12}
+        className="w-full bg-carbon2/70 border border-ambar/20 rounded p-3 text-[14px] text-hueso placeholder:text-hueso/30 leading-relaxed focus:outline-none focus:border-ambar/50 resize-y" />
+      <div className="mt-5 font-cond uppercase tracking-wide text-hueso/70 text-sm mb-2">Registro de acciones</div>
+      <div className="space-y-1 max-h-64 overflow-auto pr-1">
+        {log.length===0 && <div className="text-hueso/35 font-type text-[12px]">Aún no hay movimientos registrados.</div>}
+        {log.map((e,i)=>(<div key={i} className="text-[11.5px] font-type text-hueso/55 flex gap-2"><span className="text-ambar/40 shrink-0">{new Date(e.t).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}</span><span>{e.msg}</span></div>))}
+      </div>
+    </div>
+  );
+}
+
+/* ====================== VISTA STATS ====================== */
+function VistaStats({total,activos,tachados,marcados,favoritos,pistas,saved,onDeshacer,undoLen,onReiniciar,world,killer,clues}){
+  const [confirm,setConfirm]=useState(false);
+  const pct=((tachados/total)*100);
+  const Cifra=({n,l,c})=>(<div className="bg-carbon2/70 border border-ambar/15 rounded-lg p-3 text-center"><div className={"font-cond text-2xl "+(c||"text-hueso")}>{typeof n==="number"?n.toLocaleString("es"):n}</div><div className="text-[10px] font-type uppercase tracking-wider text-hueso/45 mt-0.5">{l}</div></div>);
+  return (
+    <div className="fade-in">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <Cifra n={total} l="Total en archivo" />
+        <Cifra n={activos} l="Siguen en pie" c="text-hueso" />
+        <Cifra n={tachados} l="Tachados" c="text-sangre/90" />
+        <Cifra n={marcados} l="Sospechosos" c="text-ambar" />
+        <Cifra n={favoritos} l="En seguimiento" c="text-verdin" />
+        <Cifra n={pistas+"/18"} l="Pistas usadas" c="text-ambar" />
+      </div>
+      <div className="mt-4 bg-carbon2/70 border border-ambar/15 rounded-lg p-4">
+        <div className="flex justify-between text-[12px] font-type mb-1"><span className="text-hueso/60">Avance del descarte</span><span className="text-ambar">{pct.toFixed(2)}%</span></div>
+        <div className="h-2 rounded bg-tinta overflow-hidden"><div className="h-full bg-gradient-to-r from-sangre to-ambar" style={{width:pct+"%"}}></div></div>
+        <div className="text-[11px] font-type text-hueso/40 mt-2">Última sesión: {saved?.ts?new Date(saved.ts).toLocaleString("es"):"esta misma"}</div>
+      </div>
+      <div className="mt-4 flex gap-2">
+        <button onClick={onDeshacer} disabled={!undoLen} className="flex-1 py-2.5 rounded border border-ambar/25 text-hueso/80 font-cond uppercase tracking-wider text-[12px] disabled:opacity-30">↺ Deshacer último</button>
+        <button onClick={()=>setConfirm(true)} className="flex-1 py-2.5 rounded border border-sangre/40 text-sangre font-cond uppercase tracking-wider text-[12px]">Reiniciar caso</button>
+      </div>
+      {confirm && (
+        <div className="fixed inset-0 z-40 bg-black/70 flex items-center justify-center px-6" onClick={()=>setConfirm(false)}>
+          <div className="paper paper-edge max-w-sm w-full p-5 fade-in" onClick={e=>e.stopPropagation()}>
+            <div className="font-cond uppercase tracking-wide text-lg mb-1">¿Reiniciar todo el caso?</div>
+            <p className="text-[13px] text-tinta/80">Se borrarán tachados, notas, pistas y ayudas. El archivo volverá a estar intacto.</p>
+            <div className="flex gap-2 mt-4">
+              <button onClick={()=>setConfirm(false)} className="flex-1 py-2 rounded border border-tinta/30 font-cond uppercase text-[12px]">Cancelar</button>
+              <button onClick={()=>{onReiniciar(); setConfirm(false);}} className="flex-1 py-2 rounded bg-sangre text-hueso font-cond uppercase text-[12px]">Reiniciar</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {DEV_MODE && <div className="mt-4 text-[11px] font-type text-verdin/70 border border-verdin/30 rounded p-3">DEV · Asesino: {killer.nombreCompleto} (#{killer.id}) · pág {killer.pagina} cap {killer.capitulo}</div>}
+    </div>
+  );
+}
+
+/* ====================== DETALLE SOSPECHOSO ====================== */
+function DetalleModal({s,tachado,marcado,fav,onClose,onTachar,onMarcar,onFav}){
+  return (
+    <div className="fixed inset-0 z-40 bg-black/75 flex items-end sm:items-center justify-center px-3 py-3" onClick={onClose}>
+      <div className="paper paper-edge max-w-md w-full p-5 relative fade-in" onClick={e=>e.stopPropagation()}>
+        <div className="tape" style={{top:-12,left:24,transform:"rotate(-4deg)"}}></div>
+        <div className="absolute -top-3 right-4 flex gap-1">
+          {tachado&&<Sello tipo="tachado"/>}{marcado&&<Sello tipo="marcado"/>}{fav&&<Sello tipo="fav"/>}
+        </div>
+        <div className="font-type text-[10px] text-tinta/55 uppercase tracking-widest">Ficha de archivo</div>
+        <div className={"font-cond text-2xl leading-tight mt-0.5 "+(tachado?"line-through decoration-sangre decoration-2 text-tinta/50":"text-tinta")}>{s.nombreCompleto}</div>
+        <div className="font-type text-[12px] text-tinta/70 mt-0.5">{s.codigoExpediente}</div>
+        <div className="h-px bg-tinta/20 my-3"></div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[12.5px] text-tinta/85 mb-3">
+          <div><span className="opacity-60">Capítulo:</span> {s.capitulo}</div>
+          <div><span className="opacity-60">Página:</span> {s.pagina}</div>
+          <div className="col-span-2"><span className="opacity-60">Título cap.:</span> {s.tituloCapitulo}</div>
+          <div><span className="opacity-60">Índice global:</span> {s.indiceGlobal}</div>
+          <div><span className="opacity-60">Posición:</span> col {s.columna+1}/3</div>
+        </div>
+        <div className="bg-tinta/5 border border-tinta/15 rounded p-2.5 mb-3">
+          <div className="font-type text-[10px] text-tinta/55 uppercase tracking-widest mb-1.5">Marcas físicas de la ficha</div>
+          <MetaFicha s={s} />
+        </div>
+        <div className="flex gap-2">
+          <button onClick={onTachar} className={"flex-1 py-2 rounded font-cond uppercase text-[12px] "+(tachado?"bg-verdin/20 text-verdin border border-verdin/40":"bg-sangre text-hueso")}>{tachado?"Restaurar":"Tachar"}</button>
+          <button onClick={onMarcar} className={"px-3 py-2 rounded font-cond uppercase text-[12px] border "+(marcado?"border-ambar text-ambar":"border-tinta/30 text-tinta/70")}>◆</button>
+          <button onClick={onFav} className={"px-3 py-2 rounded font-cond uppercase text-[12px] border "+(fav?"border-verdin text-verdin":"border-tinta/30 text-tinta/70")}>◉</button>
+        </div>
+        <button onClick={onClose} className="absolute top-2 right-2 w-7 h-7 text-tinta/50 text-lg">✕</button>
+      </div>
+    </div>
+  );
+}
+
+/* ====================== COMPROBACIÓN FINAL ====================== */
+function FinalModal({world,onClose,onEnviar,resultado,clearResultado,marcados,favoritos}){
+  const [q,setQ]=useState("");
+  const [sel,setSel]=useState(null);
+  const qn=E_norm(q);
+  const sugeridos = useMemo(()=>{
+    if(qn){ const out=[]; for(const s of world.suspects){ if(s.nombreNormalizado.includes(qn)||s.codigoExpediente.toLowerCase().includes(qn)){ out.push(s); if(out.length>=30)break; } } return out; }
+    // sin búsqueda: muestra marcados + favoritos
+    const ids=new Set([...favoritos,...marcados]); return world.suspects.filter(s=>ids.has(s.id)).slice(0,30);
+  },[qn,world,marcados,favoritos]);
+
+  if(resultado && !resultado.ok){
+    return (
+      <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center px-5" onClick={onClose}>
+        <div className="max-w-md w-full text-center fade-in" onClick={e=>e.stopPropagation()}>
+          <div className="font-cond uppercase tracking-wider text-sangre text-2xl mb-2">No encaja</div>
+          <p className="font-type text-hueso/80 text-[14px] leading-relaxed">{resultado.suspect.nombreCompleto} no sobrevive a las dieciocho pistas. Alguna de las notas de Clara lo descarta sin remedio.</p>
+          <p className="text-hueso/55 text-[13px] mt-3">El verdadero nombre sigue en el archivo. No te diré cuál: vuelve a las pistas.</p>
+          <div className="flex gap-2 mt-6">
+            <button onClick={()=>{clearResultado(); setSel(null);}} className="flex-1 py-2.5 rounded border border-ambar/30 text-ambar font-cond uppercase text-[12px]">Probar otro</button>
+            <button onClick={onClose} className="flex-1 py-2.5 rounded bg-carbon3 text-hueso font-cond uppercase text-[12px] border border-hueso/15">Seguir investigando</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center px-3 py-4" onClick={onClose}>
+      <div className="bg-carbon2 border border-sangre/30 rounded-xl max-w-md w-full p-5 fade-in" onClick={e=>e.stopPropagation()}>
+        <div className="font-cond uppercase tracking-wider text-hueso text-xl">Informe final</div>
+        <p className="font-type text-[12.5px] text-hueso/60 mt-1 mb-3">Señala el único nombre que sobrevive a las 18 pistas. Si aciertas, Clara queda libre.</p>
+        <input value={q} onChange={e=>{setQ(e.target.value); setSel(null);}} placeholder="Escribe el nombre del culpable…" className="w-full bg-carbon border border-ambar/30 rounded px-3 py-2.5 text-[14px] text-hueso placeholder:text-hueso/30 focus:outline-none focus:border-ambar/60" />
+        <div className="mt-2 max-h-56 overflow-auto space-y-1">
+          {sugeridos.length===0 && <div className="text-hueso/40 font-type text-[12px] py-3 text-center">{qn?"Sin coincidencias.":"Marca sospechosos o busca un nombre."}</div>}
+          {sugeridos.map(s=>(
+            <button key={s.id} onClick={()=>setSel(s)} className={"w-full text-left px-3 py-2 rounded border transition "+(sel?.id===s.id?"border-sangre bg-sangre/15":"border-ambar/10 bg-carbon/50")}>
+              <div className="text-[14px] text-hueso">{s.nombreCompleto}</div>
+              <div className="text-[10px] font-type text-hueso/45">{s.codigoExpediente} · pág {s.pagina} · cap {s.capitulo}</div>
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2 mt-4">
+          <button onClick={onClose} className="px-4 py-2.5 rounded border border-hueso/15 text-hueso/70 font-cond uppercase text-[12px]">Cerrar</button>
+          <button disabled={!sel} onClick={()=>onEnviar(sel)} className="flex-1 py-2.5 rounded bg-sangre text-hueso font-cond uppercase tracking-wider text-[12px] disabled:opacity-30 active:scale-95 transition">Acusar a este nombre</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ====================== FINAL (VICTORIA) ====================== */
+function FinalWin({killer,clues,onReiniciar,onVolver}){
+  return (
+    <div className="min-h-screen vineta px-5 py-12 flex items-center">
+      <div className="max-w-xl w-full mx-auto fade-in">
+        <div className="font-type text-ambar/70 text-xs tracking-[.35em] uppercase mb-3">Caso reabierto · Clara Voss</div>
+        <h2 className="font-cond uppercase text-hueso title-shadow leading-none" style={{fontSize:"clamp(32px,9vw,56px)"}}>Solo quedó<br/>un nombre</h2>
+        <div className="paper paper-edge mt-6 p-5 relative">
+          <div className="absolute -top-3 right-5"><span className="stamp stamp-rot stamp-desc text-[11px]">Culpable</span></div>
+          <div className="font-type text-[11px] text-tinta/55 uppercase tracking-widest">El verdadero asesino</div>
+          <div className="font-cond text-3xl text-tinta leading-tight">{killer.nombreCompleto}</div>
+          <div className="font-type text-[12px] text-tinta/70">{killer.codigoExpediente} · página {killer.pagina} · capítulo {killer.capitulo} · «{killer.tituloCapitulo}»</div>
+        </div>
+        <p className="font-type text-hueso/80 text-[14px] leading-relaxed mt-6">
+          Cuando la última pista cayó sobre el archivo, todos los demás nombres ya estaban tachados. Clara no había huido: había dejado el mapa exacto para encontrar a quien la incriminó. Dieciocho notas, escritas con miedo, apuntaban sin desviarse a esta única ficha.
+        </p>
+        <div className="mt-6">
+          <div className="font-cond uppercase tracking-wide text-hueso/80 text-sm mb-2">Cómo las 18 pistas convergían en él</div>
+          <ol className="space-y-1.5">
+            {clues.map(c=>(
+              <li key={c.idx} className="flex gap-2 text-[12.5px] leading-relaxed">
+                <span className="font-cond text-sangre w-6 shrink-0 text-right">{c.num}</span>
+                <span className="text-hueso/75">{c.claro}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="flex gap-2 mt-8">
+          <button onClick={onVolver} className="flex-1 py-3 rounded border border-ambar/30 text-ambar font-cond uppercase tracking-wider text-[12px]">Volver al archivo</button>
+          <button onClick={onReiniciar} className="flex-1 py-3 rounded bg-sangre text-hueso font-cond uppercase tracking-wider text-[12px]">Empezar un caso nuevo</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ====================== DEV BAR ====================== */
+function DevBar({killer,clues,world}){
+  let set=world.suspects; const sizes=clues.map(c=>{ set=set.filter(c.test); return set.length; });
+  return (
+    <div className="fixed bottom-16 right-2 z-50 bg-black/90 border border-verdin/40 rounded p-2 text-[10px] font-type text-verdin/90 max-w-[240px]">
+      <div className="font-bold">DEV_MODE</div>
+      <div>Asesino: {killer.nombreCompleto} #{killer.id}</div>
+      <div>Curva: {sizes.join("→")}</div>
+      <div>Final: {set.length===1&&set[0].id===killer.id?"ÚNICA ✓":"ERROR"}</div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+</body>
+</html>
